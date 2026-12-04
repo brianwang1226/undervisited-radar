@@ -148,7 +148,10 @@ function logSlope(points: Array<[number, number]>): number {
 type Scored = { id: string; pred: number; slope: number };
 
 function scoreGame(g: Game): Scored | null {
-  const kept = despike(g.daily_visits);
+  // Guard: ignore non-finite daily counts (e.g. 1e999 parses to Infinity);
+  // valid snapshots contain only finite ints, so this never changes a score.
+  const daily = g.daily_visits.filter((v) => typeof v === "number" && Number.isFinite(v));
+  const kept = despike(daily);
   const nonzero = kept.filter(([, v]) => v > 0);
   if (nonzero.length < MIN_NONZERO_DAYS) return null;
   const last3 = kept.slice(-3).map(([, v]) => v);
