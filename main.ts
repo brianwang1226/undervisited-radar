@@ -182,7 +182,7 @@ function rankSnapshot(snapshot: unknown): string[] {
     if (raw === null || typeof raw !== "object") continue;
     const g = raw as Partial<Game>;
     if (typeof g.id !== "string") continue;
-    if (typeof g.visits !== "number" || g.visits >= ELIGIBLE_VISITS) continue;
+    if (typeof g.visits !== "number" || !Number.isFinite(g.visits) || g.visits >= ELIGIBLE_VISITS) continue;
     if (!Array.isArray(g.daily_visits)) continue;
     const s = scoreGame(g as Game);
     if (s !== null) scored.push(s);
